@@ -321,7 +321,7 @@ button:disabled{opacity:.35;cursor:default}
 .row.sealed::after{content:'봉쇄 · 버프 꺼짐';position:absolute;left:44px;top:2px;z-index:3;padding:0 6px;border-radius:8px;background:#7a2a2a;color:#ffe9c7;font-size:10px;font-weight:700;pointer-events:none}
 
 .chip.nemc{background:#5a1a14;color:#ffd9cf;border-color:#a33}.chip.nemw{background:#2a2622;color:#bbb;border-color:#555}
-</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_BUILD="26-11-29 14:47";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script>/* data.js */
+</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_VO={};window.GWENT_BUILD="26-11-29 21:47";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script src="vo/list.js"></script><script>/* data.js */
 'use strict';
 // 궨트 RPG — 시험 데이터 (데이터 층). 엔진은 이 구조만 읽는다.
 // 능력 ID(스킨 이름): bond=합공, morale=사기, horn=전고(유닛), medic=의원, spy=세작, muster=동문 소집, scorch=일격필살(유닛), agile=양면, pair=합벽(pairs 배열로 지정)
@@ -3293,6 +3293,7 @@ else self.GwentBot3 = { makeBot3 };
   function fsOff() { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (x) { /* 무시 */ } }
   const sndBtn = () => '<button class="sm" data-a="snd">' + (window.GwentSound && window.GwentSound.cfg.on ? '🔊' : '🔇') + '</button>';
   const bgmBtn = () => ((window.GWENT_BGM_LIST && Object.keys(window.GWENT_BGM_LIST).length) || (window.GWENT_BGM && Object.keys(window.GWENT_BGM).length) ? '<button class="sm" data-a="bgm">' + (window.GwentSound && window.GwentSound.cfg.music ? '🎵' : '🎵✕') + '</button>' : '');
+  const voBtn = () => (window.GwentSound && window.GwentSound.hasVoice() ? '<button class="sm" data-a="vo">' + (window.GwentSound.cfg.voice ? '🗣' : '🗣✕') + '</button>' : '');
   const fsBtn = (short) => (fsOK ? '<button class="sm" data-a="fs">' + (short ? '⛶' : (fsEl() ? '전체화면 끄기' : '전체화면')) + '</button>' : '');
   function toast(msg) { app.toast = msg; render(); setTimeout(() => { if (app.toast === msg) { app.toast = null; render(); } }, 1800); }
 
@@ -3521,7 +3522,7 @@ else self.GwentBot3 = { makeBot3 };
   // ── 화면: 타이틀
   function vTitle() {
     const has = !!load();
-    return '<div class="scr"><div class="body"><div style="text-align:right">' + sndBtn() + bgmBtn() + ' ' + fsBtn() + '</div>' + (GwentArt.url('title-logo') ? '<div class="center" style="margin:18px 0 6px"><img alt="검과 패" src="' + GwentArt.url('title-logo') + '" style="width:88%;max-width:420px;filter:drop-shadow(0 6px 14px #000c)"></div>' : '<div class="title" style="margin-top:12px">검과 패</div>') + '<div class="center dim" style="margin-bottom:30px">무림 궨트 · 떠돌이의 길</div>' +
+    return '<div class="scr"><div class="body"><div style="text-align:right">' + sndBtn() + bgmBtn() + voBtn() + ' ' + fsBtn() + '</div>' + (GwentArt.url('title-logo') ? '<div class="center" style="margin:18px 0 6px"><img alt="검과 패" src="' + GwentArt.url('title-logo') + '" style="width:88%;max-width:420px;filter:drop-shadow(0 6px 14px #000c)"></div>' : '<div class="title" style="margin-top:12px">검과 패</div>') + '<div class="center dim" style="margin-bottom:30px">무림 궨트 · 떠돌이의 길</div>' +
       (has ? '<button class="pri" style="width:100%;margin-bottom:10px;padding:14px" data-a="continue">이어하기</button>' : '') + '<button style="width:100%;margin-bottom:10px;padding:12px" data-a="slots:title">저장 · 불러오기</button><button style="width:100%;margin-bottom:10px;padding:12px" data-a="replays:title">다시보기</button>' +
       (app.pickDiff ? '<div class="box"><b>난이도</b>' + Object.keys(GwentStages.DIFFS).map((k) => '<button style="width:100%;margin-top:8px;padding:12px;text-align:left" data-a="newgame:' + k + '"><b>' + GwentStages.DIFFS[k].name + '</b><br><span class="dim sm-t">' + GwentStages.DIFFS[k].desc + '</span></button>').join('') + '<button class="sm" style="margin-top:8px" data-a="diffcancel">취소</button></div>' : '<button style="width:100%;margin-bottom:10px;padding:14px" data-a="newgame">' + (has ? '새로 시작 (저장 삭제)' : '시작하기') + '</button>') +
       '<div class="center sm-t dim" style="margin-top:10px">판 ' + esc(window.GWENT_BUILD || '-') + (function () { try { return window.GwentNative && window.GwentNative.source ? ' · ' + (window.GwentNative.source() === 'live' ? '받은 최신판' : '앱 기본판') : ''; } catch (e) { return ''; } })() + '</div>' +
@@ -3825,7 +3826,7 @@ else self.GwentBot3 = { makeBot3 };
     const emb = (f) => { const x = GwentArt.url('emblem-faction-' + f); return x ? '<img class="lg" alt="" src="' + x + '">' : '<span class="lg fb">' + (FAC_TITLE[f] || '').slice(0, 1) + '</span>'; };
     const side = (p, P, logo, name, tot, mine) => '<div class="pl ' + (mine ? 'me' : 'foe') + (S.phase === 'play' && S.turn === p && !m.banner ? ' turn' : '') + (P.passed ? ' passed' : '') + '">' + logo +
       '<div class="pi"><b class="pn">' + esc(name) + (!mine && m.aura && m.aura.lv ? ' <span class="aura" title="' + esc(GwentStages.auraText(m.aura)) + '">기세 ' + m.aura.lv + '</span>' : '') + '</b><span class="ps">손 ' + P.hand.length + ' · 덱 ' + P.deck.length + '</span><span class="gems">' + gem(P.gems) + '</span></div><div class="pt">' + tot + '</div>' + (P.passed ? '<i class="pstamp">패스</i>' : '') + '</div>';
-    const menu = m.menu ? '<div class="gmenu">' + sndBtn() + bgmBtn() + fsBtn(true) + '<button class="sm" data-a="giveup">포기</button></div>' : '';
+    const menu = m.menu ? '<div class="gmenu">' + sndBtn() + bgmBtn() + voBtn() + fsBtn(true) + '<button class="sm" data-a="giveup">포기</button></div>' : '';
     let h = '<div class="scr battle"><div class="bhd2">' + side(1, op, emb(m.stage.faction), FAC_TITLE[m.stage.faction] || m.stage.name, E.total(S, 1), false) +
       '<div class="mc"><b>' + S.round + 'R</b><span class="ms">' + (m.busy ? '<span class="think">생각 중</span>' : (wx ? '<span class="wx">' + wx + '</span>' : '&nbsp;')) + '</span>' + (m.ro ? '' : '<button class="sm gear" data-a="menu">⚙</button>') + '</div>' +
       side(0, me, emb('wanderer'), '떠돌이', E.total(S, 0), true) + menu + '</div>' +
@@ -3970,7 +3971,7 @@ else self.GwentBot3 = { makeBot3 };
       '<div class="hbub"><b>' + esc(d.name) + '</b>' + (f.q ? '<div>' + esc(f.q) + '</div>' : '') + '</div></div>';
     const done = () => { if (el.isConnected) el.remove(); };
     el.addEventListener('click', done); $app.appendChild(el); setTimeout(done, 2300);
-    if (window.GwentSound) { try { window.GwentSound.play('hero', 0); } catch (e) { /* 소리 없으면 무시 */ } }
+    if (window.GwentSound) { try { window.GwentSound.play('hero', 0); window.GwentSound.voice(id, 0.55); } catch (e) { /* 소리 없으면 무시 */ } }
   }
   // 파괴·소생·뽑기 연출: 죽은 카드는 갈라지고, 되살아난 카드는 무덤에서, 뽑은 카드는 덱에서(무덤 회수는 무덤에서) 손으로 날아온다
   function playFx(q) {
@@ -4111,6 +4112,7 @@ else self.GwentBot3 = { makeBot3 };
     menu() { app.m.menu = !app.m.menu; render(); },
     bgm() { if (window.GwentSound) window.GwentSound.toggleMusic(); render(); },
     snd() { if (window.GwentSound) window.GwentSound.toggle(); render(); },
+    vo() { if (window.GwentSound) window.GwentSound.toggleVoice(); render(); },
     fs() { if (fsEl()) { fsPref(false); fsOff(); } else { fsPref(true); fsOn(); } setTimeout(render, 150); },
     map() { app.view = 'map'; render(); },
     locked() { toast('앞 스테이지를 먼저 깨야 합니다'); },
@@ -4193,7 +4195,7 @@ else self.GwentBot3 = { makeBot3 };
 // 효과음: 파일 없이 WebAudio로 합성한다. GwentFX(규칙 이벤트 훅)에 등록만 한다. 켜기/끄기·음량은 저장된다.
 (function (root) {
   const KEY = 'gwent_sfx';
-  let cfg = { on: true, vol: 0.7, vib: true, music: true, mvol: 0.35 };
+  let cfg = { on: true, vol: 0.7, vib: true, music: true, mvol: 0.35, voice: true, vvol: 1 };
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) cfg = Object.assign(cfg, s); } catch (e) { /* 무시 */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* 무시 */ } };
   let ac = null, master = null, noiseBuf = null;
@@ -4328,11 +4330,52 @@ else self.GwentBot3 = { makeBot3 };
     bgmStop();
     curKey = key; startSong(key, 1.2);
   }
+
+  // ── 영웅 보이스: vo/<영웅ID>.js (앱판) 또는 window.GWENT_VO[영웅ID] (PC 한 파일판)를 불러와 한 번 재생한다. 켜기/끄기는 따로 저장, 재생 중엔 배경음을 잠깐 낮춘다.
+  root.GwentVoData = function (id, data) { (root.GWENT_VO = root.GWENT_VO || {})[id] = data; const w = vwait[id]; delete vwait[id]; if (w) w.forEach((f) => f()); };
+  const vwait = {}, vbufs = {}; let vcur = null;
+  function voData(id, cb) {
+    const d = root.GWENT_VO && root.GWENT_VO[id]; if (d) return cb(d);
+    if (typeof document === 'undefined') return cb(null);
+    const done = () => cb(root.GWENT_VO && root.GWENT_VO[id]);
+    if (vwait[id]) return vwait[id].push(done);
+    vwait[id] = [done];
+    const sc = document.createElement('script'); sc.src = 'vo/' + id + '.js';
+    sc.onerror = () => { const w = vwait[id]; delete vwait[id]; if (w) w.forEach((f) => f()); };
+    document.head.appendChild(sc);
+  }
+  function voBuf(id, cb) {
+    if (vbufs[id]) return cb(vbufs[id]);
+    voData(id, (data) => {
+      if (!data) return cb(null);
+      try {
+        const bin = atob(data.slice(data.indexOf(',') + 1)); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        ac.decodeAudioData(u8.buffer, (b) => { vbufs[id] = b; cb(b); }, () => cb(null));
+      } catch (e) { cb(null); }
+    });
+  }
+  function duck(on, sec) {
+    if (!bgGain) return; const g = bgGain.gain, t = ac.currentTime;
+    try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? cfg.mvol * 0.35 : cfg.mvol, t + (on ? 0.15 : sec || 0.6)); } catch (e) { /* 무시 */ }
+  }
+  function voice(id, delay) {
+    if (!cfg.on || !cfg.voice || !ctx()) return;
+    voBuf(id, (b) => {
+      if (!b) return; // 파일이 없으면 조용히 넘어간다
+      try {
+        if (vcur) { try { vcur.stop(); } catch (e) { /* 무시 */ } }
+        const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = cfg.vvol; s.connect(g); g.connect(master);
+        const t = ac.currentTime + (delay || 0); s.start(t); vcur = s; duck(true);
+        s.onended = () => { if (vcur === s) { vcur = null; duck(false); } };
+      } catch (e) { /* 소리 오류는 게임을 멈추지 않는다 */ }
+    });
+  }
   const hasMusic = () => !!((root.GWENT_BGM_LIST && Object.keys(root.GWENT_BGM_LIST).length) || (root.GWENT_BGM && Object.keys(root.GWENT_BGM).length));
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (cfg.on || cfg.music) ac.resume(); });
   const API = {
-    cfg, play, bgm, hasMusic, songList, state() { return { key: curKey, playing: !!cur, song: curKey && lastSong[curKey], acState: ac && ac.state }; },
+    cfg, play, bgm, voice, hasVoice() { return !!((root.GWENT_VO && Object.keys(root.GWENT_VO).length) || root.GWENT_VO_LIST); }, hasMusic, songList, state() { return { key: curKey, playing: !!cur, song: curKey && lastSong[curKey], acState: ac && ac.state }; },
     toggleMusic() { cfg.music = !cfg.music; save(); if (cfg.music) { if (want) { const k = want; curKey = null; bgm(k); } } else bgmStop(); return cfg.music; }, onEvents, vib,
+    toggleVoice() { cfg.voice = !cfg.voice; save(); if (!cfg.voice && vcur) { try { vcur.stop(); } catch (e) { /* 무시 */ } } return cfg.voice; },
     toggle() { cfg.on = !cfg.on; save(); if (cfg.on) play('tick'); return cfg.on; },
     setVol(v) { cfg.vol = Math.max(0, Math.min(1, v)); if (master) master.gain.value = cfg.vol; save(); },
   };
