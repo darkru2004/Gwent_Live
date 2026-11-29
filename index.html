@@ -319,7 +319,9 @@ button:disabled{opacity:.35;cursor:default}
 
 .aura{display:inline-block;margin-left:4px;padding:0 5px;border-radius:8px;background:#7a2a2a;color:#ffe9c7;font-size:10px;font-weight:700;vertical-align:middle}
 .row.sealed::after{content:'봉쇄 · 버프 꺼짐';position:absolute;left:44px;top:2px;z-index:3;padding:0 6px;border-radius:8px;background:#7a2a2a;color:#ffe9c7;font-size:10px;font-weight:700;pointer-events:none}
-</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_BUILD="26-11-29 12:51";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script>/* data.js */
+
+.chip.nemc{background:#5a1a14;color:#ffd9cf;border-color:#a33}.chip.nemw{background:#2a2622;color:#bbb;border-color:#555}
+</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_BUILD="26-11-29 14:47";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script>/* data.js */
 'use strict';
 // 궨트 RPG — 시험 데이터 (데이터 층). 엔진은 이 구조만 읽는다.
 // 능력 ID(스킨 이름): bond=합공, morale=사기, horn=전고(유닛), medic=의원, spy=세작, muster=동문 소집, scorch=일격필살(유닛), agile=양면, pair=합벽(pairs 배열로 지정)
@@ -403,10 +405,10 @@ button:disabled{opacity:.35;cursor:default}
   u('MB26', '잠입 척후', R, 2, 4, ['spy'], { noLvP: true });
   u('MB28', '청검 문하생', C, 3, 1, [], { syn: true, muster: 'MB28' });
   u('MB10', '순찰 제자', C, 2, 0, [], { syn: true, synPer: 2, synMax: 8 });                               // 합공 2배
-  u('MB01', '청검수', C, 2, 3, [], { syn: true, pairs: ['MB02', 'MB08'] });
+  u('MB01', '청검수', C, 2, 3, [], { syn: true, pairs: ['MB02', 'MB08'], nab: { type: 'foe', fac: 'TW', n: 3 } });
   u('MB02', '철도객', C, 2, 4, [], { syn: true, pairs: ['MB01'] });
   u('MB03', '맹호권사', C, 2, 4, [], { syn: true, nab: { type: 'chain', tag: '권', n: 2 } });
-  u('MB04', '호법무사', C, 2, 3, ['morale'], { moraleTag: { tag: '권', v: 2 } });
+  u('MB04', '호법무사', C, 2, 3, ['morale'], { moraleTag: { tag: '권', v: 2 }, fx: { hobeop: true }, nem: 'cheonwi' });
   u('MB06', '철봉승', C, 2, 3, [], { syn: true, pairs: ['MB07'], pb: 4 });
   u('MB15', '쇠뇌대', R, 3, 2, ['bond']);
   u('MB11', '조궁수', R, 2, 3, [], { syn: true, nab: { type: 'chain', tag: '궁', n: 2 } });
@@ -441,10 +443,10 @@ button:disabled{opacity:.35;cursor:default}
   u('TW05', '쇠사슬 포졸', C, 2, 3, [], { fx: { brand: 1, brandX: 3 } });
   u('TW08', '금군 도위', C, 2, 3, ['press'], { press: 1 });
   u('TW01', '금위 창병', C, 2, 4, [], { nab: { type: 'chain', tag: '검', n: 2 } });
-  u('TW02', '어림 방패수', C, 2, 3, [], { nab: { type: 'shield' } });                                      // 방패: 상대가 내 근접 줄을 고르면 대신 받는다
+  u('TW02', '어림 방패수', C, 2, 3, [], { nab: { type: 'shield' }, nem: 'suroche' });                                      // 방패: 상대가 내 근접 줄을 고르면 대신 받는다
   u('TW10', '금위 쌍검진', C, 3, 2, ['bond']);
-  u('TW12', '변방 순찰사', C, 2, 3, [], { nab: { type: 'foe', fac: 'SR', n: 2 } });
-  u('TW13', '천궁수', R, 2, 3, [], { nab: { type: 'chain', tag: '궁', n: 2 } });
+  u('TW12', '변방 순찰사', C, 2, 3, [], { nab: { type: 'foe', fac: 'SR', n: 3 } });
+  u('TW13', '천궁수', R, 2, 3, [], { nab: { type: 'chain', tag: '궁', n: 2 }, fx: { flowSil: 1 }, nem: 'suroche' });
   u('TW14', '어림 궁병', R, 2, 4, [], { nab: { type: 'awaken', n: 3 } });
   u('TW15', '금령 무사', R, 2, 2, [], { fx: { sil: 1 } });
   u('TW18', '암행 어사', R, 2, 3, [], { nab: { type: 'ambushpass', n: 3 } });
@@ -460,17 +462,17 @@ button:disabled{opacity:.35;cursor:default}
   hero('TWH6', '총독 현무 장도원', C, 11, ['seal', 'press'], { press: 2 });
 
   // ── 장하 십팔수로채: 물길·이동·기습
-  u('SR20', '화공선', Sg, 1, 7, [], { fx: { fire: 3 }, nab: { type: 'last', fx: 'foeStrong', n: 2 } });
+  u('SR20', '화공선', Sg, 1, 7, [], { nem: 'hyeolgyo', fx: { fire: 3, sujang: true }, nab: { type: 'last', fx: 'foeStrong', n: 2 } });
   u('SR26', '돌격 쾌선', ANY, 1, 7, ['any'], { fx: { strike: 3, move: 1 } });
   u('SR03', '쌍도끼 수적', C, 1, 6, [], { nab: { type: 'duel' } });
   u('SR27', '비밀 수로 안내인', Sg, 1, 5, [], { fx: { waterway: true } });
-  u('SR04', '물귀신 자객', C, 1, 1, [], { fx: { drown: true } });
+  u('SR04', '물귀신 자객', C, 1, 1, [], { fx: { drown: true, sujang: true }, nem: 'hyeolgyo' });
   u('SR22', '수문 지기', Sg, 2, 3, [], { fx: { wset: true }, flow: 2 });
   u('SR11', '안개 속 궁수', R, 2, 3, [], { fx: { wfix: 'ranged' }, flow: 2 });
   u('SR24', '갈고리 발사대', ANY, 2, 3, ['any'], { fx: { pull: 1 } });
   u('SR23', '밧줄 장치', ANY, 2, 2, ['any'], { fx: { move: 2 } });
   u('SR12', '독침 아낙', R, 2, -2, ['trap'], { noLvP: true, nab: { type: 'wtrap', v: -4 } });
-  u('SR07', '강변 의원', C, 2, 2, ['medic'], { med: { foe: true } });
+  u('SR07', '강변 의원', C, 2, 2, ['medic'], { med: { foe: true }, nem: 'hyeolgyo' });
   u('SR14', '포구 정탐꾼', R, 2, 4, ['spy'], { noLvP: true });
   u('SR15', '강 건너 첩자', R, 2, 4, ['spy'], { noLvP: true, fx: { pull: 1 } });
   u('SR28', '십팔채 나팔수', Sg, 3, 1, [], { muster: 'SR_G1' });
@@ -485,9 +487,9 @@ button:disabled{opacity:.35;cursor:default}
   u('SR08', '도강 용병', ANY, 2, 4, ['any'], { fx: { strike: 2 } });
   u('SR18', '거룻배 사수', ANY, 2, 4, ['any'], { fx: { ifOppPassed: 3 } });
   u('SR13', '돛대 위 척후', ANY, 2, 2, ['any']);
-  u('SR01', '수적 졸개', C, 2, 3, [], { nab: { type: 'foe', fac: 'TW', n: 2 } });
+  u('SR01', '수적 졸개', C, 2, 3, [], { nab: { type: 'foe', fac: 'TW', n: 3 } });
   u('SR02', '갈고리 사공', C, 2, 3, [], { nab: { type: 'chain', tag: '검', n: 2 } });
-  u('SR09', '작살꾼', R, 2, 3, [], { nab: { type: 'chain', tag: '궁', n: 2 } });
+  u('SR09', '작살꾼', R, 2, 3, [], { nab: { type: 'chain', tag: '궁', n: 2 }, fx: { sujang: true }, nem: 'hyeolgyo' });
   u('SR10', '쇠뇌 어부', R, 2, 4, [], { nab: { type: 'last', fx: 'draw', n: 1 } });
   hero('SRH1', '무영 암객 야', C, 8, ['ambush'], { fx: { ifOppPassed: 3 } });
   hero('SRH2', '독수 마노', R, -5, ['trap']);                                                              // 영웅 덫: 상대 판에 놓여 줄을 깎는다
@@ -513,10 +515,10 @@ button:disabled{opacity:.35;cursor:default}
   u('HG06', '피의 노예', C, 3, 0, [], { muster: 'HG06', nab: { type: 'thrall' } });                       // 제물: 희생될 때 희생 수를 2로 센다
   u('HG04', '광신도', C, 2, -1, [], { noLvP: true, nab: { type: 'zeal', n: 3 } });                        // 광신: 희생당하면 희생시킨 카드 +3
   u('HG05', '혈사 호법', C, 2, 3, ['blood'], { blood: 2 });
-  u('HG01', '혈교 졸개', C, 2, 3, [], { nab: { type: 'foe', fac: 'MB', n: 2 } });
+  u('HG01', '혈교 졸개', C, 2, 3, [], { nab: { type: 'foe', fac: 'MB', n: 3 } });
   u('HG02', '피 묻은 도부수', C, 2, 4, [], { nab: { type: 'last', fx: 'row', n: 1 } });
   u('HG12', '되살아난 병사', C, 2, 3, [], { nab: { type: 'chain', tag: '검', n: 2 }, fx: { grave: 3 } });
-  u('HG13', '독 안개 술사', R, 2, 3, [], { nab: { type: 'foe', fac: 'MB', n: 2 } });
+  u('HG13', '독 안개 술사', R, 2, 3, [], { nab: { type: 'foe', fac: 'MB', n: 3 }, fx: { sangong: 1 }, nem: 'murimmaeng' });
   u('HG14', '피 화살수', R, 2, 3, [], { nab: { type: 'chain', tag: '궁', n: 2 } });
   u('HG15', '혈침 암기사', R, 2, 3, ['blood'], { blood: 2 });
   u('HG16', '뼈 활잡이', R, 2, 4, [], { fx: { grave: 3 } });
@@ -631,7 +633,7 @@ button:disabled{opacity:.35;cursor:default}
     MB25: { 3: { draw: 1 }, 5: { draw: 1, p: 0 } },
     MB26: { 3: { draw: 1 }, 5: { draw: 1, p: 0 } },
     MB28: { 3: { synMax: 5 }, 5: { rowBuff: 1 } },
-    MB10: { 3: { nab: { type: 'foe', fac: 'HG', n: 2 } }, 5: { synMax: 10 } },
+    MB10: { 3: { nab: { type: 'foe', fac: 'HG', n: 3 } }, 5: { synMax: 10 } },
     MB01: { 3: { pairBonus: 4 }, 5: { synMax: 6 } },
     MB02: { 3: { ab: ['press'], press: 1 }, 5: { press: 2 } },
     MB03: { 3: { sweep: 1 }, 5: { sweep: 2 } },
@@ -723,7 +725,7 @@ button:disabled{opacity:.35;cursor:default}
     HG01: { 3: { crowd: 3 }, 5: { ab: ['blood'], blood: 2 } },
     HG02: { 3: { grave: 3 }, 5: { grave: 2 } },
     HG12: { 3: { grave: 2 }, 5: { ab: ['revive'] } },
-    HG13: { 3: { ab: ['press'], press: 1 }, 5: { press: 2 } },
+    HG13: { 3: { sangong: 2 }, 5: { sangong: 3 } },
     HG14: { 3: { grave: 3 }, 5: { ab: ['blood'], blood: 2 } },
     HG15: { 3: { blood: 3 }, 5: { ab: ['press'], press: 1 } },
     HG16: { 3: { grave: 2 }, 5: { ab: ['blood'], blood: 2 } },
@@ -797,7 +799,7 @@ button:disabled{opacity:.35;cursor:default}
   function makeEngine(DEFS, LEADERS, FACTIONS) {
     // 경지 개성 효과(lvx): 카드마다 일류(3)·초절정(5)에 다른 능력을 준다. 경지가 오르면 능력이 늘어난 '파생 정의'를 돌려준다.
     const FX_KEYS = ['draw', 'rowBuff', 'selfTmp', 'ifOppPassed', 'ifBehind', 'sweep', 'cleanse', 'crowd', 'alone', 'grave',
-      'brand', 'brandX', 'sil', 'push', 'exec', 'strike', 'move', 'pull', 'order', 'orderAll', 'summon', 'fire', 'drown', 'wset', 'wset2', 'wauto', 'wfix', 'curse', 'offerHalf', 'seal2', 'waterway'];
+      'brand', 'brandX', 'sil', 'push', 'exec', 'strike', 'move', 'pull', 'order', 'orderAll', 'summon', 'fire', 'drown', 'wset', 'wset2', 'wauto', 'wfix', 'curse', 'offerHalf', 'seal2', 'waterway', 'sujang', 'sangong', 'hobeop', 'flowSil'];
     const LVD = {};
     function levelDef(d, lv) {
       if (!d.lvx || d._lvd || !(lv >= 3)) return d;
@@ -824,6 +826,7 @@ button:disabled{opacity:.35;cursor:default}
     const isTok = (c) => !!(c && DEFS[c.id] && DEFS[c.id].token); // 잔해(증식으로 생긴 전투력 1 토큰): 능력 대상·묘지 대상이 아니다
     // 자동 배치(소집·부활)할 때 줄: 양면·변칙은 근접
     const defaultRow = (d) => (d.row === 'agile' || d.row === 'any' ? 'close' : d.row);
+    const NEM_BONUS = 3; // 천적 카드 보너스(4단계)
     const BURST_PER = 2, BURST_MAX = 8; // 혈제: 이번 라운드 희생 1회당 +2, 최대 +8
 
     // ── 경지(레벨) 효과: 예산 문서 3·4장
@@ -905,7 +908,7 @@ button:disabled{opacity:.35;cursor:default}
         const li = lvInfo(d, c.lv);
         const sl = sealed || muted(S, c); // 이 카드의 능력이 꺼져 있는가
         let b = li.p; N('기본', b);
-        if (w && !(li.weatherImmune || c.wimm === S.round || li.flow > 0)) { const b0 = b; b = Math.min(b, li.weatherFloor); if (b !== b0) N('날씨로 ' + b, ''); }
+        if (w && !(li.weatherImmune || c.wimm === S.round || (li.flow > 0 && !sl))) { const b0 = b; b = Math.min(b, li.weatherFloor); if (b !== b0) N('날씨로 ' + b, ''); }
         if (d.nab && d.nab.type === 'wtrap' && w) { b = d.nab.v; N('독침(날씨) ' + b, ''); } // 독침: 날씨 줄에서 더 깊이
         if (!sl && has(d, 'bond')) {
           const n = cards.filter((x) => x.id === c.id && x.kind !== 'decoy').length;
@@ -920,7 +923,8 @@ button:disabled{opacity:.35;cursor:default}
           else if (nb.type === 'foe' && ROWS.some((r) => S.players[1 - side].board[r].some((o) => o.kind !== 'decoy' && o.id.startsWith(nb.fac)))) { add += nb.n; N('원수', '+' + nb.n); }
           else if (nb.type === 'bagua' && real.length === nb.n) { add += nb.v; N('팔괘', '+' + nb.v); } // 팔괘: 줄 아군이 정확히 n장
         }
-        if (flowAdd(S, d, li, w)) { add += li.flow; N('물길', '+' + li.flow); }
+        if (d.nem && !sl && S.players[1 - side].faction === d.nem) { add += NEM_BONUS; N('천적', '+' + NEM_BONUS); } // 천적: 그 세력을 상대할 때 +N
+        if (!sl && flowAdd(S, d, li, w)) { add += li.flow; N('물길', '+' + li.flow); }
         if (!sealed) {
           for (const o of cards) {
             if (o === c || o.kind === 'decoy' || muted(S, o)) continue;
@@ -1035,6 +1039,7 @@ button:disabled{opacity:.35;cursor:default}
       const owner = card.owner != null ? card.owner : side;
       if (card.kind === 'decoy') card.kind = undefined;
       card.tmp = 0;
+      if (S._sj != null && side !== S._sj && !isTok(card)) { card.exile = true; ev(S, { t: 'sujang', uid: card.uid, id: card.id }); } // 수장: 무덤 대신 소멸
       if (card.exile) (S.exiled = S.exiled || []).push(card.uid); // 소멸: 게임에서 완전히 빠진다
       if (!isTok(card) && !card.exile) S.players[owner].grave.push(card);
       ev(S, { t: 'destroy', uid: card.uid, id: card.id, side, row });
@@ -1111,6 +1116,8 @@ button:disabled{opacity:.35;cursor:default}
       if (arr.some((o) => o.kind !== 'decoy' && D(o).guard && !muted(S, o))) return false;
       return true;
     }
+    // 호법(천적): 같은 줄에 능력이 살아 있는 호법 카드가 있으면 그 줄 아군은 낙인·금제·압송 대상이 아니다
+    const guarded = (S, side, r) => S.players[side].board[r].some((o) => o.kind !== 'decoy' && !muted(S, o) && (D(o).fx || {}).hobeop && !isSealed(S, side, r));
     function foeList(S, p, pred, rowOnly) {
       const out = [];
       for (const r of ROWS) {
@@ -1149,8 +1156,8 @@ button:disabled{opacity:.35;cursor:default}
       const fx = d.fx || {};
       const free = (c) => !(c.imm === S.round) && !lvInfo(D(c), c.lv).brandImmune;
       let list = null;
-      if (fx.brand || fx.sil) list = foeList(S, p, (c) => free(c) && !(fx.sil && !fx.brand && c.sil === S.round));
-      else if (fx.push) list = foeList(S, p, (c, s) => s <= fx.push && !(c.imm === S.round));
+      if (fx.brand || fx.sil) list = foeList(S, p, (c, s, r) => free(c) && !guarded(S, 1 - p, r) && !(fx.sil && !fx.brand && c.sil === S.round));
+      else if (fx.push) list = foeList(S, p, (c, s, r) => s <= fx.push && !(c.imm === S.round) && !guarded(S, 1 - p, r));
       else if (fx.exec) list = foeList(S, p, (c, s) => s <= fx.exec);
       else if (fx.curse) list = foeList(S, p);
       else if ((fx.fire || fx.drown) && orow) list = foeList(S, p, null, orow);
@@ -1203,7 +1210,7 @@ button:disabled{opacity:.35;cursor:default}
     // 끌어오기: 상대 비영웅 1장을 상대의 다른 줄로. 내 점수 − 상대 점수가 가장 많이 오르는 이동을 고른다.
     function autoPull(S, p) {
       let best = null, bv = 0; const diff = () => total(S, p) - total(S, 1 - p); const base = diff();
-      for (const r of ROWS) for (const x of foeList(S, p, null, r)) {
+      for (const r of ROWS) for (const x of foeList(S, p, (c) => !(D(c).nab && D(c).nab.type === 'shield'), r)) { // 방패수는 끌려가지 않는다(천적)
         for (const to of ROWS) {
           if (to === r) continue;
           const arr = S.players[1 - p].board[r]; const i = arr.indexOf(x.c);
@@ -1221,22 +1228,30 @@ button:disabled{opacity:.35;cursor:default}
       const free = (x) => !(x.c.imm === S.round) && !lvInfo(D(x.c), x.c.lv).brandImmune; // 낙인·금제·압송의 면역
       // 낙인 N / 사슬: 상대 비영웅 1장을 고른다
       if (fx.brand) {
-        const t = pickFoe(S, p, foeList(S, p, (c) => !(c.imm === S.round) && !lvInfo(D(c), c.lv).brandImmune), opts.target);
+        const t = pickFoe(S, p, foeList(S, p, (c, s, r) => !(c.imm === S.round) && !lvInfo(D(c), c.lv).brandImmune && !guarded(S, opp, r)), opts.target);
         if (t) { const n = fx.brandX && (t.c.tmp || 0) < 0 ? fx.brandX : fx.brand; hit(t.c, n); ev(S, { t: 'brand', by: p, uid: t.c.uid, id: t.c.id }); }
       }
       // 금제 N장: 능력을 이번 라운드 정지
       if (fx.sil) {
         let first = opts.target;
         for (let i = 0; i < fx.sil; i++) {
-          const t = pickFoe(S, p, foeList(S, p, (c) => !(c.imm === S.round) && !lvInfo(D(c), c.lv).brandImmune && c.sil !== S.round), first);
+          const t = pickFoe(S, p, foeList(S, p, (c, s, r) => !(c.imm === S.round) && !lvInfo(D(c), c.lv).brandImmune && c.sil !== S.round && !guarded(S, opp, r)), first);
           first = null;
           if (!t) break;
           t.c.sil = S.round; ev(S, { t: 'silence', by: p, uid: t.c.uid, id: t.c.id });
         }
       }
+      // 물길 끄기(천적): 상대 물길 카드 N장 금제(가장 센 것부터)
+      for (let i = 0; i < (fx.flowSil || 0); i++) {
+        const t = pickFoe(S, p, foeList(S, p, (c, s, r) => lvInfo(D(c), c.lv).flow > 0 && c.sil !== S.round && !(c.imm === S.round) && !guarded(S, opp, r)));
+        if (!t) break;
+        t.c.sil = S.round; ev(S, { t: 'silence', by: p, uid: t.c.uid, id: t.c.id });
+      }
+      // 산공독(천적): 상대 합공 카드 전원 −N (이번 라운드)
+      if (fx.sangong) for (const x of foeList(S, p, (c) => !!D(c).syn)) hit(x.c, fx.sangong);
       // 압송 N: 힘 N 이하 1장을 상대 덱 맨 아래로(무덤에 가지 않는다)
       if (fx.push) {
-        const t = pickFoe(S, p, foeList(S, p, (c, s) => s <= fx.push && !(c.imm === S.round)), opts.target);
+        const t = pickFoe(S, p, foeList(S, p, (c, s, r) => s <= fx.push && !(c.imm === S.round) && !guarded(S, opp, r)), opts.target);
         if (t && t.s <= fx.push) {
           removeFrom(S.players[opp].board[t.row], t.c.uid); t.c.tmp = 0; delete t.c.sil;
           S.players[t.c.owner != null ? t.c.owner : opp].deck.unshift(t.c);
@@ -1599,7 +1614,8 @@ button:disabled{opacity:.35;cursor:default}
             if (sd.nab && sd.nab.type === 'zeal') card.tmp = (card.tmp || 0) + (lvInfo(sd, sac.c.lv).zealN || sd.nab.n); // 광신: 희생당한 카드가 준 추가 +
             ev(S, { t: 'sacrifice', p, uid: sac.c.uid, id: sac.c.id });
           }
-          placeUnit(S, p, card, row, { revive: a.revive, orow, target: a.target });
+          S._sj = (d.fx && d.fx.sujang) ? p : null; // 수장: 이 카드가 내려놓이며 파괴한 상대 카드는 소멸
+          try { placeUnit(S, p, card, row, { revive: a.revive, orow, target: a.target }); } finally { S._sj = null; }
         } else {
           const sp = d.special;
           if (sp.type === 'horn') {
@@ -2633,6 +2649,13 @@ else self.GwentBot3 = { makeBot3 };
     STAGES.length = 0; STAGES.push(...out);
     for (const st of STAGES) if (st.mix) { st.mix = st.mix.map((id) => { const o = out.find((q) => q.oldId === id); return o ? o.id : id; }); }
   })();
+  // 천적 열쇠(4단계): 각 세력 3·6단계 투항병으로 다음 세력의 천적 카드를 준다(천위부→수로채→혈교→무림맹 사슬)
+  {
+    const KEY = { 'TW-3': [{ id: 'TW12', lv: 1, need: 2 }], 'TW-6': [{ id: 'TW02', lv: 1 }, { id: 'TW13', lv: 1 }],
+      'SR-3': [{ id: 'SR07', lv: 1, need: 2 }], 'SR-6': [{ id: 'SR09', lv: 2 }, { id: 'SR20', lv: 1 }],
+      'HG-3': [{ id: 'HG01', lv: 1, need: 2 }], 'HG-6': [{ id: 'HG13', lv: 2 }] };
+    for (const st of STAGES) if (KEY[st.id]) st.surrender = KEY[st.id];
+  }
   // 리더 보상: 각 세력의 보스는 1번 리더, 정예(앞에서부터)는 2·3번 리더를 준다
   for (const f of Object.keys({ murimmaeng: 1, cheonwi: 1, suroche: 1, hyeolgyo: 1 })) {
     const pre = { murimmaeng: 'MB', cheonwi: 'TW', suroche: 'SR', hyeolgyo: 'HG' }[f];
@@ -3126,6 +3149,47 @@ else self.GwentBot3 = { makeBot3 };
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
+<script>/* nemesis.js */
+'use strict';
+// 천적 표시(4단계): 카드가 어느 세력에 강한지(천적), 어느 세력이 노리는지(주의)를 능력에서 계산한다.
+// 자동 편성은 하지 않는다 — 표시만. 설계: gwent-nemesis-design-v0.1.md
+(function (root) {
+  const PRE = { TW: 'cheonwi', SR: 'suroche', HG: 'hyeolgyo', MB: 'murimmaeng' };
+  const TEXT = {
+    cheonwi: { weak: '봉인할 게 없는 카드를 넓게 까세요. 영웅은 낙인·금제를 받지 않고, 역용술로 낙인 맞은 카드를 되찾을 수 있어요.', care: '핵심 카드 한 장에 기대면 묶여요. 동점은 천위부의 승리예요.' },
+    suroche: { weak: '날씨 해제·날씨 면역 카드, 끌어오기에 안 걸리는 방패수. 천위부 카드가 열쇠예요.', care: '힘 큰 카드를 한 줄에 몰면 날씨 한 장에 무너져요. 카드를 너무 아끼면 기습을 맞아요.' },
+    hyeolgyo: { weak: '무덤에 못 가게 하세요(수장·압송). 강변 의원으로 적 무덤을 훔치세요. 수로채 카드가 열쇠예요.', care: '1라운드를 이겨도 끝이 아니에요. 죽은 카드가 돌아와요.' },
+    murimmaeng: { weak: '합공 줄을 끊으세요(산공독·일격필살·날씨·줄 전체 깎기). 혈교 카드가 열쇠예요.', care: '정면 점수 싸움으로는 못 따라가요.' },
+  };
+  function make(E, DEFS) {
+    const lvI = (id, lv) => E.lvInfo(E.defAt(id, lv), lv);
+    // 이 카드가 강한 세력 목록
+    function counters(id, lv) {
+      const d = E.defAt(id, lv); if (!d) return [];
+      const fx = d.fx || {}, nb = d.nab || {}, out = new Set();
+      if (nb.type === 'foe' && PRE[nb.fac]) out.add(PRE[nb.fac]);
+      if (d.nem) out.add(d.nem);
+      if (fx.flowSil || nb.type === 'shield' || fx.cleanse || (d.special && d.special.type === 'clear')) out.add('suroche');
+      if (fx.sujang || (d.med && d.med.foe) || fx.push) out.add('hyeolgyo');
+      if (fx.sangong) out.add('murimmaeng');
+      if (fx.hobeop) out.add('cheonwi');
+      return [...out];
+    }
+    // 이 세력이 노리는 카드인가
+    function wary(id, lv, fac) {
+      const d = E.defAt(id, lv); if (!d || d.kind !== 'unit' || d.hero) return false;
+      if (fac === 'cheonwi') return !!(d.syn || d.pairs || (d.abilities || []).some((a) => a === 'bond' || a === 'morale') || d.mentor);
+      if (fac === 'suroche') { const li = lvI(id, lv); return li.p >= 6 && !li.weatherImmune; }
+      if (fac === 'murimmaeng') return !!(d.nab && d.nab.type === 'lone');
+      return false;
+    }
+    return { counters, wary, isCounter: (id, lv, fac) => counters(id, lv).includes(fac), TEXT };
+  }
+  const API = { make, TEXT, PRE };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.GwentNemesis = API;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
 <script>/* ui.js */
 'use strict';
 // UI: 화면 전환·대전판·덱 편성·보상·합성. 규칙은 엔진/캠페인 레이어가 담당하고 여기는 표시와 입력만 한다.
@@ -3173,7 +3237,9 @@ else self.GwentBot3 = { makeBot3 };
     const rs = s.rounds.map((r) => '<div class="sm-t">' + r.n + 'R <b class="' + (r.w === 0 ? 'ok' : r.w === 1 ? 'ng' : '') + '">' + r.t[0] + ' : ' + r.t[1] + '</b> <span class="dim">카드 ' + r.used[0] + ' : ' + r.used[1] + '장</span></div>').join('');
     let h = '<div class="sumbox" style="text-align:left;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#0f0c09">' + rs;
     if (s.winner !== 0) {
-      h += '<div style="margin-top:6px">' + s.tips.map((x) => '<div class="sm-t">· ' + esc(x) + '</div>').join('') + '</div>';
+      const nk = app.st && m.stage ? nemCount(app.st, m.stage.faction) : { out: 0 };
+      const tips = s.tips.slice(); if (nk.out) tips.push('보관함에 이 세력의 천적 카드 ' + nk.out + '장이 있었지만 덱에 없었어요.');
+      h += '<div style="margin-top:6px">' + tips.map((x) => '<div class="sm-t">· ' + esc(x) + '</div>').join('') + '</div>';
       if (s.enemyHand.length) h += '<div class="sm-t dim" style="margin-top:6px">상대가 아낀 카드: ' + s.enemyHand.map(esc).join(', ') + '</div>';
       const L = s.loss, parts = [['봉쇄', L.seal], ['날씨', L.weather], ['소각', L.scorch], ['파괴', L.destroy], ['기타', L.etc]].filter((x) => x[1] > 0);
       if (parts.length) h += '<div class="sm-t dim">적에게 깎인 점수: ' + parts.map((x) => x[0] + ' ' + x[1]).join(' · ') + '</div>';
@@ -3296,6 +3362,10 @@ else self.GwentBot3 = { makeBot3 };
     if (e.summon) o.push('<b>맹주의 명</b> 낼 때 덱에서 합공 카드 ' + e.summon + '장을 같은 줄에 바로 낸다.');
     if (e.fire) o.push('<b>화공</b> 낼 때 상대 줄 하나를 고른다. 날씨가 있으면 그 줄 최강 비영웅 파괴, 없으면 −' + e.fire + '.');
     if (e.drown) o.push('<b>물귀신</b> 낼 때 날씨가 걸린 상대 줄의 비영웅 1장을 파괴한다. 날씨가 없으면 아무 일도 없다.');
+    if (e.sujang) o.push('<b>수장</b> 이 카드가 낼 때 파괴한 상대 카드는 무덤에 가지 않고 사라진다(되살릴 수 없다).');
+    if (e.sangong) o.push('<b>산공독</b> 낼 때 상대 합공 카드 전원 −' + e.sangong + ' (이번 라운드).');
+    if (e.hobeop) o.push('<b>금강진</b> 같은 줄 아군은 낙인·금제·압송의 대상이 되지 않는다.');
+    if (e.flowSil) o.push('<b>물길 끄기</b> 낼 때 상대 물길 카드 ' + e.flowSil + '장을 금제한다(물길이 꺼져 날씨를 그대로 받는다).');
     if (e.wset) o.push('<b>수문</b> 낼 때 원하는 줄에 날씨를 건다(양쪽에 걸린다).');
     if (e.wset2) o.push('날씨를 한 줄 더 건다(자동)');
     if (e.wauto) o.push('낼 때 가장 유리한 줄에 날씨를 건다');
@@ -3346,7 +3416,7 @@ else self.GwentBot3 = { makeBot3 };
     if (n.type === 'dajin') return '<b>대진</b> 같은 줄 아군이 ' + n.n + '장 이상이면 일격필살 면역.' + (n.last ? ' <b>유언</b> 죽으면 ' + LWT[n.last.fx](n.last.n) + '.' : '');
     if (n.type === 'wall') return '<b>철벽</b> 같은 줄 아군은 일격필살을 받지 않는다.';
     if (n.type === 'bagua') return '<b>팔괘</b> 같은 줄 아군이 정확히 ' + n.n + '장이면 +' + n.v + '.';
-    if (n.type === 'shield') return '<b>방패</b> 상대가 내 근접 줄 카드를 고르면 이 카드가 대신 받는다.';
+    if (n.type === 'shield') return '<b>방패</b> 상대가 내 근접 줄 카드를 고르면 이 카드가 대신 받는다. 끌어오기에 끌려가지 않는다.';
     if (n.type === 'selfseal') return '<b>대봉인</b> 내 같은 줄도 이번 라운드 봉쇄된다.';
     if (n.type === 'ambushpass') return '<b>암행</b> 상대가 패스한 뒤 내면 상대 최강 비영웅 −' + n.n + '.';
     if (n.type === 'wtrap') return '<b>독침</b> 그 줄에 날씨가 있으면 전투력 ' + n.v + '.';
@@ -3373,6 +3443,7 @@ else self.GwentBot3 = { makeBot3 };
     else if (raw.fx) for (const t of fxParts(raw.fx)) lines.push('<b>고유</b> ' + t);
     if (raw.abilities.includes('medic') && raw.med) { const m = raw.med; lines.push('<span class="dim">' + [m.cap ? '기본 힘 ' + m.cap + ' 이하만' : '', m.rand ? '무작위' : '', m.exile ? '되살린 카드는 소멸' : '', m.bonus ? '되살린 카드 +' + m.bonus : '', m.tier ? m.tier + '티어만' : '', m.foe ? '상대 무덤도 가능' : '', m.imm ? '되살린 카드는 낙인·금제 면역' : ''].filter(Boolean).join(' · ') + '</span>'); }
     if (raw.nab) lines.push(nabLine(raw));
+    if (raw.nem && Data.FACTIONS[raw.nem]) lines.push('<b>천적</b> ' + esc(Data.FACTIONS[raw.nem].name) + '을(를) 상대할 때 +3.');
     if (raw.syn) lines.push('<b>합공</b> 같은 줄의 다른 합공 카드 1장마다 +' + E.lvInfo(raw, lv).synPer + ' (최대 +' + E.lvInfo(raw, lv).synMax + ').');
     if (raw.mentor) lines.push('<b>' + (raw.hero ? '교두' : '사부') + '</b> 같은 줄 합공 카드 전원 +' + raw.mentor.v + (raw.mentor.fam && raw.mentor.fam.length ? ' (' + raw.mentor.fam.map((x) => DEFS[x].name).join('·') + '은 일류부터 +2)' : '') + '.');
     if (raw.flag) lines.push('<b>깃발</b> 같은 줄 합공 카드가 합공 장수를 ' + E.lvInfo(raw, lv).flagV + '장 더 센다.');
@@ -3509,6 +3580,10 @@ else self.GwentBot3 = { makeBot3 };
     return h;
   }
   // ── 화면: 스테이지 정보
+  // 천적(4단계): 지금 도전할 세력 기준 표시
+  const NEM = window.GwentNemesis ? GwentNemesis.make(E, DEFS) : null;
+  const nemFac = () => (app.stage && app.stage.faction) || null;
+  function nemCount(st, fac) { if (!NEM || !fac) return { n: 0, out: 0 }; let n = 0, out = 0; for (const o of st.owned) if (NEM.isCounter(o.id, o.lv, fac)) { n++; if (!st.deck.includes(o.uid)) out++; } return { n, out }; }
   function vStage() {
     const s = app.stage, st = app.st; const first = !st.cleared[s.id];
     const en = enemyFor(st, s);
@@ -3521,6 +3596,7 @@ else self.GwentBot3 = { makeBot3 };
     return '<div class="scr"><div class="hd"><button class="sm" data-a="map">←</button><h1>' + esc(s.name) + '</h1></div><div class="body">' +
       '<div class="box">' + esc(s.story) + '</div>' +
       '<div class="box sm-t"><b>' + esc(Data.FACTIONS[s.faction].name) + '</b> · ' + esc(passive) + '<br>도전 단계 <b>' + stepFor(st, s) + '</b>/' + STAGES.length + '<br>특수 규칙: ' + esc(s.rule) + '<br>적 덱: 유닛 ' + units.length + '장, 전투력 합 ' + sum + '</div>' + (s.plan ? '<div class="box sm-t"><b>상대의 전략 · ' + esc(s.plan.name) + '</b><br>' + esc(s.plan.note) + (s.faction !== 'cheonwi' ? '' : '<br><span class="dim">봉쇄된 줄은 그 라운드 동안 전고·사기·합공 같은 버프가 꺼지고 기본 전투력만 남습니다(줄 오른쪽 위에 \'봉쇄\' 표시).</span>') + (function () { const a = GwentStages.auraFor(s, stepFor(st, s), dparams(st)); return a && a.lv ? '<br><b>기세 ' + a.lv + '</b> — ' + esc(GwentStages.auraText(a)) : '<br><b>기세 0</b> — 상대는 같은 조건으로 싸웁니다.'; })() + '</div>' : '') +
+      (NEM && NEM.TEXT[s.faction] ? (function () { const T = NEM.TEXT[s.faction], k = nemCount(st, s.faction); return '<div class="box sm-t nembox"><b class="ok">약점</b> ' + esc(T.weak) + '<br><b class="ng">조심</b> ' + esc(T.care) + (k.n ? '<button class="sm" style="width:100%;margin-top:8px" data-a="nemdeck">내 천적 카드 ' + k.n + '장' + (k.out ? ' (덱 밖 ' + k.out + '장)' : '') + '</button>' : '') + '</div>'; })() : '') +
       '<div class="box"><b class="sm-t">핵심 카드</b><div class="grid5" style="margin-top:8px">' + top.map((c) => tile(c.id, c.lv, { size: 'mini' })).join('') + '</div></div>' +
       '<div class="box sm-t"><b>승리 보상</b> ' + (first ? (s.hero ? '<b>영웅 귀순: ' + esc(DEFS[s.hero].name) + '</b> · ' : '') + (s.leaderReward ? '<b>리더: ' + esc(Data.LEADERS[s.leaderReward].name) + '</b> · ' : '') + '카드 5장 중 ' + (Object.keys(app.st.cleared).length < 8 ? 3 : 2) + '장 선택 (리롤 1회) + 투항병 ' + ((s.surrender || []).length > 1 ? '2종 중 1종' : '자동 지급') + '<div class="grid5" style="margin-top:6px;justify-content:flex-start">' + surr + '<span class="dim" style="align-self:center">← 이번에 한해 투항해 오는 카드. 덱에 넣고 새 스테이지를 ' + ((s.surrender[0] && s.surrender[0].need) || 2) + '번 깨면 정식 동료가 됩니다</span></div>' : '이미 격파한 스테이지입니다. 다시 싸워도 보상은 없습니다.') + '</div>' +
       (v.ok ? '' : '<div class="box ng sm-t">덱이 규칙에 맞지 않습니다: ' + esc(v.errs.join(', ')) + '</div>') +
@@ -3542,10 +3618,14 @@ else self.GwentBot3 = { makeBot3 };
     const st = app.st; const v = C.validateDeck(st); const groups = ownedGroups(); const mt = C.mergeTargets(st);
     let h = '<div class="scr"><div class="hd"><button class="sm" data-a="back">←</button><h1>보관함 · 덱 편성</h1><button class="sm" data-a="autodeck">자동 편성</button></div>' +
       '<div class="info" style="padding:6px 14px"><b>덱</b> 유닛 ' + v.units + '/22+ · 특수 ' + v.specials + '/10 ' + (v.ok ? '<span class="ok">✓ 유효</span>' : '<span class="ng">' + esc(v.errs[0]) + '</span>') + '<br><b>리더</b> <button class="sm" data-a="leadercycle">' + esc(Data.LEADERS[st.leader].name) + (Data.LEADERS[st.leader].ability ? '' : '') + ' ⟳</button> <span class="dim">' + ((st.leaders || []).length > 1 ? '탭하면 바뀝니다' : '획득한 리더 1명') + '</span><br><span class="dim">소멸 가능 ' + st.burnLeft + '회 (스테이지 클리어마다 1회) · 임시 ' + st.discard.length + ' · 더미 ' + st.pile.length + '</span></div><div class="body" style="padding-top:4px">';
+    const nf = app.back === 'stage' ? nemFac() : null;
+    if (nf && NEM) h += '<div class="info sm-t" style="padding:4px 14px">' + esc(Data.FACTIONS[nf].name) + ' 상대: <span class="chip nemc">천적</span> 그 세력에 강함 · <span class="chip nemw">주의</span> 그 세력이 노림 <button class="sm" data-a="nemonly">' + (app.nemOnly ? '전체 보기' : '천적만 보기') + '</button></div>';
     for (const g of groups) {
+      const isC = nf && NEM && NEM.isCounter(g.id, g.lv, nf), isW = nf && NEM && !isC && NEM.wary(g.id, g.lv, nf);
+      if (app.nemOnly && nf && !isC) continue;
       const d = DEFS[g.id]; const inDeck = g.list.filter((o) => st.deck.includes(o.uid)).length;
       const canMerge = mt.some((x) => x.id === g.id && x.lv === g.lv);
-      h += '<div class="lrow">' + tile(g.id, g.lv, { size: 'mini', tag: g.id.endsWith('-D') ? '투항' : '' }) + '<div class="info2"><b>' + esc(d.name) + '</b> <span class="dim sm-t">' + (d.kind === 'special' ? '특수' : d.hero ? '영웅' : LV[g.lv]) + ' ×' + g.list.length + '</span><br>' + abilityChips(d, g.lv) + '<span class="chip">덱 한도 ' + d.c + '</span>' + (g.id.endsWith('-D') ? '<span class="chip bad">투항병 · 귀순 ' + (g.list[0].tenure || 0) + '/' + (g.list[0].need || 2) + '</span>' : '') + '</div>' +
+      h += '<div class="lrow">' + tile(g.id, g.lv, { size: 'mini', tag: g.id.endsWith('-D') ? '투항' : '' }) + '<div class="info2"><b>' + esc(d.name) + '</b> <span class="dim sm-t">' + (d.kind === 'special' ? '특수' : d.hero ? '영웅' : LV[g.lv]) + ' ×' + g.list.length + '</span><br>' + (isC ? '<span class="chip nemc">천적</span>' : isW ? '<span class="chip nemw">주의</span>' : '') + abilityChips(d, g.lv) + '<span class="chip">덱 한도 ' + d.c + '</span>' + (g.id.endsWith('-D') ? '<span class="chip bad">투항병 · 귀순 ' + (g.list[0].tenure || 0) + '/' + (g.list[0].need || 2) + '</span>' : '') + '</div>' +
         '<div class="cnt"><button class="sm" data-a="dm:' + g.id + ':' + g.lv + '" ' + (inDeck ? '' : 'disabled') + '>−</button><b style="min-width:18px;text-align:center">' + inDeck + '</b><button class="sm" data-a="dp:' + g.id + ':' + g.lv + '" ' + (inDeck < g.list.length ? '' : 'disabled') + '>＋</button>' +
         '<button class="sm" data-a="mgr:' + g.id + ':' + g.lv + '">' + (canMerge ? '合' : '⋯') + '</button></div></div>';
     }
@@ -4035,7 +4115,9 @@ else self.GwentBot3 = { makeBot3 };
     map() { app.view = 'map'; render(); },
     locked() { toast('앞 스테이지를 먼저 깨야 합니다'); },
     stage(a) { const sg = STAGES.find((s) => s.id === a[1]); if (!sg || !facOpen(app.st, sg.faction)) { toast('무림맹은 마지막 관문입니다'); return; } app.stage = sg; app.view = 'stage'; render(); },
-    collect() { app.back = app.view; app.view = 'collect'; render(); },
+    collect() { app.back = app.view; app.nemOnly = false; app.view = 'collect'; render(); },
+    nemdeck() { app.back = 'stage'; app.nemOnly = true; app.view = 'collect'; render(); },
+    nemonly() { app.nemOnly = !app.nemOnly; render(); },
     back() { app.view = app.back === 'stage' ? 'stage' : 'map'; app.sheet = null; render(); },
     autodeck() { const v = C.autoDeck(app.st); save(); toast(v.ok ? '자동 편성 완료' : '편성 불가: ' + v.errs[0]); },
     dp(a) { const st = app.st; const o = st.owned.find((x) => x.id === a[1] && x.lv === +a[2] && !st.deck.includes(x.uid)); if (o) { st.deck.push(o.uid); save(); render(); } },
