@@ -319,7 +319,7 @@ button:disabled{opacity:.35;cursor:default}
 
 .aura{display:inline-block;margin-left:4px;padding:0 5px;border-radius:8px;background:#7a2a2a;color:#ffe9c7;font-size:10px;font-weight:700;vertical-align:middle}
 .row.sealed::after{content:'봉쇄 · 버프 꺼짐';position:absolute;left:44px;top:2px;z-index:3;padding:0 6px;border-radius:8px;background:#7a2a2a;color:#ffe9c7;font-size:10px;font-weight:700;pointer-events:none}
-</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_BUILD="26-11-29 12:32";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script>/* data.js */
+</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_BUILD="26-11-29 12:51";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script>/* data.js */
 'use strict';
 // 궨트 RPG — 시험 데이터 (데이터 층). 엔진은 이 구조만 읽는다.
 // 능력 ID(스킨 이름): bond=합공, morale=사기, horn=전고(유닛), medic=의원, spy=세작, muster=동문 소집, scorch=일격필살(유닛), agile=양면, pair=합벽(pairs 배열로 지정)
@@ -3054,6 +3054,78 @@ else self.GwentBot3 = { makeBot3 };
 })(typeof self !== 'undefined' ? self : this);
 
 </script>
+<script>/* summary.js */
+'use strict';
+// 판 끝 요약: 다시보기 기록(시드+행동)을 처음부터 다시 돌려 "왜 이겼나/졌나"를 짧게 뽑는다.
+//  - 라운드별 점수와 쓴 카드 수(카드 손해)
+//  - 적이 끝까지 아낀 카드
+//  - 적 행동으로 깎인 내 점수(봉쇄·날씨·소각·파괴·기타)
+//  - 결정적 순간: 점수 차이를 가장 크게 벌린 적의 한 수 → 다시보기 위치(n)
+(function (root) {
+  function analyze(E, DEFS, rec) {
+    const name = (id) => (DEFS[id] && DEFS[id].name) || id;
+    const S = E.createMatch({ seed: rec.seed, decks: JSON.parse(JSON.stringify(rec.decks)) });
+    S.events = [];
+    const rounds = []; let cur = { n: 1, used: [0, 0], t: null, w: null };
+    const loss = { seal: 0, weather: 0, scorch: 0, destroy: 0, etc: 0 };
+    let seals = 0, weathers = 0;
+    let best = null; // 적의 가장 큰 한 수
+    let myBest = null; // 나의 가장 큰 한 수
+    for (let i = 0; i < rec.acts.length; i++) {
+      const x = rec.acts[i], a = x.a, p = x.p;
+      const before = E.totals(S);
+      let cardId = null;
+      if (a.type === 'play') { const c = S.players[p].hand.find((h) => h.uid === a.uid); if (c) cardId = c.id; }
+      S.events = [];
+      if (!E.act(S, p, JSON.parse(JSON.stringify(a))).ok) break;
+      const evs = S.events;
+      if (a.type === 'play' || a.type === 'leader') cur.used[p]++;
+      const re = evs.find((e) => e.t === 'roundEnd');
+      if (re) {
+        cur.t = re.totals; cur.w = re.winner; rounds.push(cur);
+        cur = { n: re.round + 1, used: [0, 0], t: null, w: null };
+        continue; // 판이 정리되므로 점수 변화는 셈하지 않는다
+      }
+      if (a.type !== 'play' && a.type !== 'leader') continue;
+      const after = E.totals(S);
+      const swing = (after[p] - before[p]) - (after[1 - p] - before[1 - p]); // 이 수로 벌어진 점수 차
+      const what = a.type === 'leader' ? '지휘관 능력' : name(cardId);
+      const mv = { i, n: i + 1, round: cur.n, swing, what };
+      if (p === 1) {
+        const drop = before[0] - after[0];
+        if (evs.some((e) => e.t === 'seal' && e.by === 1 && !e.self)) seals++;
+        if (evs.some((e) => e.t === 'weather' && e.p === 1)) weathers++;
+        if (drop > 0) {
+          const k = evs.some((e) => e.t === 'seal' && e.by === 1 && !e.self) ? 'seal' : evs.some((e) => e.t === 'weather') ? 'weather' : evs.some((e) => e.t === 'scorch') ? 'scorch' : evs.some((e) => e.t === 'destroy' && e.side === 0) ? 'destroy' : 'etc';
+          loss[k] += drop; mv.drop = drop; mv.kind = k;
+        }
+        if (!best || swing > best.swing) best = mv;
+      } else if (!myBest || swing > myBest.swing) myBest = mv;
+    }
+    const hand = S.players[1].hand.map((c) => name(c.id));
+    const winner = S.winner;
+    // 카드 손해: 이긴 라운드에서 상대보다 많이 쓴 장수, 진 라운드에서 상대가 나보다 덜 쓴 장수
+    const tips = [];
+    let cardDiff = 0;
+    for (const r of rounds) cardDiff += r.used[0] - r.used[1];
+    const totalLoss = Object.values(loss).reduce((a, b) => a + b, 0);
+    if (winner !== 0) {
+      const over = rounds.filter((r) => r.w === 0).map((r) => ({ n: r.n, d: r.used[0] - r.used[1] })).sort((x, y) => y.d - x.d)[0];
+      if (over && over.d >= 3) tips.push(over.n + '라운드를 이기려고 카드를 상대보다 ' + over.d + '장 더 썼어요. 그 손해가 마지막에 돌아왔어요.');
+      else if (cardDiff >= 2) tips.push('카드를 상대보다 ' + cardDiff + '장 더 썼어요. 이길 수 없는 라운드는 일찍 넘기고 카드를 아끼세요.');
+      if (hand.length >= 2) tips.push('상대는 ' + hand.length + '장을 끝까지 아꼈어요. 마지막 라운드를 위해 강한 카드를 남겨 두는 덱이에요.');
+      if (loss.seal + loss.weather >= 8) tips.push('봉쇄·날씨로 ' + (loss.seal + loss.weather) + '점을 잃었어요. 한 줄에 몰지 말고 줄을 나눠 두세요.');
+      if (loss.scorch + loss.destroy >= 8) tips.push('소각·파괴로 ' + (loss.scorch + loss.destroy) + '점을 잃었어요. 가장 강한 카드 하나에 기대지 마세요.');
+      if (best && best.swing >= 10) tips.push(best.round + '라운드 「' + best.what + '」 한 수에 점수 차가 ' + best.swing + '점 벌어졌어요.');
+      if (!tips.length) tips.push('아슬아슬했어요. 같은 덱으로 한 번 더 해 볼 만해요.');
+    }
+    return { winner, rounds: rounds.map((r) => ({ n: r.n, t: r.t, w: r.w, used: r.used })), enemyHand: hand, loss, totalLoss, seals, weathers, cardDiff, best, myBest, tips: tips.slice(0, 3) };
+  }
+  const API = { analyze };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.GwentSummary = API;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
 <script>/* ui.js */
 'use strict';
 // UI: 화면 전환·대전판·덱 편성·보상·합성. 규칙은 엔진/캠페인 레이어가 담당하고 여기는 표시와 입력만 한다.
@@ -3093,6 +3165,22 @@ else self.GwentBot3 = { makeBot3 };
   const RP_KEY = 'gwent_replays', RP_MAX = 20;
   function rpList() { try { const l = JSON.parse(localStorage.getItem(RP_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
   function rpWrite(l) { for (;;) { try { localStorage.setItem(RP_KEY, JSON.stringify(l)); return true; } catch (e) { if (l.length <= 1) return false; l.pop(); } } }
+  // 판 끝 요약 (summary.js). 결과 창에 라운드별 점수·카드 수, 진 판이면 이유와 "결정적 순간 보기"
+  function sumHtml(m) {
+    if (!window.GwentSummary || !m.rec) return '';
+    if (!m.sum) { try { m.sum = GwentSummary.analyze(E, Data.DEFS, m.rec); } catch (e) { m.sum = { err: 1 }; } }
+    const s = m.sum; if (s.err || !s.rounds || s.winner !== m.S.winner) return ''; // 기록이 실제 판과 다르게 재현되면 보여 주지 않는다
+    const rs = s.rounds.map((r) => '<div class="sm-t">' + r.n + 'R <b class="' + (r.w === 0 ? 'ok' : r.w === 1 ? 'ng' : '') + '">' + r.t[0] + ' : ' + r.t[1] + '</b> <span class="dim">카드 ' + r.used[0] + ' : ' + r.used[1] + '장</span></div>').join('');
+    let h = '<div class="sumbox" style="text-align:left;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#0f0c09">' + rs;
+    if (s.winner !== 0) {
+      h += '<div style="margin-top:6px">' + s.tips.map((x) => '<div class="sm-t">· ' + esc(x) + '</div>').join('') + '</div>';
+      if (s.enemyHand.length) h += '<div class="sm-t dim" style="margin-top:6px">상대가 아낀 카드: ' + s.enemyHand.map(esc).join(', ') + '</div>';
+      const L = s.loss, parts = [['봉쇄', L.seal], ['날씨', L.weather], ['소각', L.scorch], ['파괴', L.destroy], ['기타', L.etc]].filter((x) => x[1] > 0);
+      if (parts.length) h += '<div class="sm-t dim">적에게 깎인 점수: ' + parts.map((x) => x[0] + ' ' + x[1]).join(' · ') + '</div>';
+      if (s.best && m.saved) h += '<button class="sm" style="margin-top:8px;width:100%" data-a="sumrp">결정적 순간 보기 (' + s.best.round + 'R 「' + esc(s.best.what) + '」)</button>';
+    }
+    return h + '</div>';
+  }
   function saveReplay(m) {
     const S = m.S, l = rpList();
     l.unshift({ seed: m.rec.seed, decks: m.rec.decks, acts: m.rec.acts, stage: m.rec.stage, t: m.rec.t, w: S.winner, rounds: m.rounds || [] });
@@ -3762,7 +3850,7 @@ else self.GwentBot3 = { makeBot3 };
     if (m.over && !m.banner) {
       const w = S.winner; const first = w === 0 && !app.st.cleared[m.stage.id];
       h += '<div class="ov"><div class="box center"><div style="font-size:26px;font-family:var(--font-card);margin-bottom:8px">' + (w === 0 ? '<span class="ok">승리</span>' : w === 1 ? '<span class="ng">패배</span>' : '무승부') + '</div>' +
-        '<div class="dim sm-t">' + (w === 0 ? (first ? '전리품을 고를 수 있습니다.' : '이미 격파한 스테이지입니다.') : '같은 조건으로 다시 도전할 수 있습니다. 덱을 고치고 오세요.') + '</div>' +
+        '<div class="dim sm-t">' + (w === 0 ? (first ? '전리품을 고를 수 있습니다.' : '이미 격파한 스테이지입니다.') : '같은 조건으로 다시 도전할 수 있습니다. 덱을 고치고 오세요.') + '</div>' + sumHtml(m) +
         '<div class="act" style="margin-top:14px">' + (w === 0 ? '<button class="pri grow" data-a="after">' + (first ? '전리품 받기' : '돌아가기') + '</button>' : '<button class="pri grow" data-a="retry">다시 도전</button><button class="grow" data-a="after">돌아가기</button>') + '</div></div></div>';
     }
     return h + '</div>';
@@ -3909,15 +3997,20 @@ else self.GwentBot3 = { makeBot3 };
     replays(a) { app.rpFrom = a[1] || 'title'; app.view = 'replays'; render(); },
     rpback() { app.view = app.rpFrom === 'map' && app.st ? 'map' : 'title'; render(); },
     rpdel(a) { const l = rpList(); if (!confirm('이 기록을 삭제할까요?')) return; l.splice(+a[1], 1); rpWrite(l); render(); },
+    sumrp() {
+      const m = app.m; const sm = m && m.sum; if (!sm || !sm.best || !m.saved) return;
+      if (window.GwentSound) window.GwentSound.bgm(null);
+      app.m = null; app.rpFrom = 'map'; H.rpopen(['rpopen', '0', String(sm.best.n)]);
+    },
     rpopen(a) {
       const rec = rpList()[+a[1]]; if (!rec) return;
       const stage = STAGES.find((s) => s.id === rec.stage) || STAGES[0];
       app.m = { S: null, stage, ro: true, rp: { rec, n: 0, play: false, last: '' }, log: [], banner: null, over: false, busy: false, sel: null, mul: [], inspect: null, build: null };
-      app.view = 'battle'; H.rpgo(['rpgo', '0'], true);
+      app.view = 'battle'; H.rpgo(['rpgo', a[2] || '0'], true);
     },
     rpgo(a, abs) {
       const m = app.m; if (!m || !m.ro) return; const rp = m.rp, tot = rp.rec.acts.length;
-      rp.n = abs ? 0 : Math.max(0, Math.min(tot, rp.n + (+a[1])));
+      rp.n = abs ? Math.max(0, Math.min(tot, +a[1] || 0)) : Math.max(0, Math.min(tot, rp.n + (+a[1])));
       m.S = rpBuild(rp.rec, rp.n);
       const x = rp.n ? rp.rec.acts[rp.n - 1] : null;
       m.log = []; logEvents(m, m.S.events); rp.last = m.log.length ? m.log[m.log.length - 1] : (x && x.a.type === 'mulligan' ? (x.p === 0 ? '나' : '상대') + ': 카드 교체' : '');
