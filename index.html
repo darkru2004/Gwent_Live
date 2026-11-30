@@ -327,7 +327,12 @@ button:disabled{opacity:.35;cursor:default}
 /* 시작 화면 메뉴 버튼에도 천 버튼 그림 */
 .has-btn .tmenu > button{background:var(--btn-box) center/100% 100% no-repeat;border-color:transparent;text-shadow:0 1px 2px #000}
 .has-btn .tmenu > button.pri{background:var(--btn-box) center/100% 100% no-repeat,#6b4a22;border-color:var(--gold)}
-</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_VO={};window.GWENT_BUILD="26-11-29 22:36";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script src="vo/list.js"></script><script>/* data.js */
+/* 새 판 받음 띠 */
+#updbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#17120ef2;border:1px solid var(--gold);border-radius:10px;box-shadow:0 6px 18px #000c;font-size:13.5px;white-space:nowrap}
+#updbar b{color:var(--gold)}
+#updbar button{padding:6px 10px;font-size:13px}
+#updbar #updgo{background:#6b4a22;border-color:var(--gold);color:#fff3d6}
+</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_VO={};window.GWENT_BUILD="26-11-30 11:58";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script src="vo/list.js"></script><script>/* data.js */
 'use strict';
 // 궨트 RPG — 시험 데이터 (데이터 층). 엔진은 이 구조만 읽는다.
 // 능력 ID(스킨 이름): bond=합공, morale=사기, horn=전고(유닛), medic=의원, spy=세작, muster=동문 소집, scorch=일격필살(유닛), agile=양면, pair=합벽(pairs 배열로 지정)
@@ -4190,7 +4195,14 @@ else self.GwentBot3 = { makeBot3 };
   // 테스트·디버그용 훅
   window.__gwent = { app, H, render, playFx, heroEntrance, doAct, C, E, STAGES, proceed, bot, DEFS, startMatch, stepFor, enemyFor, describe };
   app.st = null; render();
-  window.__gwentUpdated = function () { toast('새 판을 받았어요. 앱을 완전히 껐다 켜면 적용됩니다.'); };
+  // 새 판을 받으면 판 번호와 함께 띠를 띄우고, 누르면 바로 적용(다시 켤 필요 없음). 지금 판과 같으면 아무것도 안 띄움
+  window.__gwentUpdated = function (b) {
+    if (b && b === window.GWENT_BUILD) return;
+    let d = document.getElementById('updbar'); if (!d) { d = document.createElement('div'); d.id = 'updbar'; document.body.appendChild(d); }
+    d.innerHTML = '<span>새 판' + (b ? ' <b>' + esc(b) + '</b>' : '') + ' 받음</span><button id="updgo">지금 적용</button><button id="updx">나중에</button>';
+    d.querySelector('#updgo').onclick = function () { try { window.GwentNative.reload(); } catch (e) { location.reload(); } };
+    d.querySelector('#updx').onclick = function () { d.remove(); };
+  };
   try { if (window.GwentNative) window.GwentNative.ready(); } catch (e) { /* 앱 밖(브라우저)에서는 없음 */ } // 앱에게 "게임이 정상으로 떴다"고 알린다
   GwentArt.load(() => { if (app.view !== 'battle') render(); else { render(); } });
 })();
