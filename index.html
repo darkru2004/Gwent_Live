@@ -332,7 +332,7 @@ button:disabled{opacity:.35;cursor:default}
 #updbar b{color:var(--gold)}
 #updbar button{padding:6px 10px;font-size:13px}
 #updbar #updgo{background:#6b4a22;border-color:var(--gold);color:#fff3d6}
-</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_VO={};window.GWENT_BUILD="26-11-30 11:58";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script src="vo/list.js"></script><script>/* data.js */
+</style></head><body><div id="app"></div><script>window.GWENT_BGM={};window.GWENT_VO={};window.GWENT_BUILD="26-11-30 12:06";window.GWENT_SPLIT=true;</script><script src="bgm/list.js"></script><script src="vo/list.js"></script><script>/* data.js */
 'use strict';
 // 궨트 RPG — 시험 데이터 (데이터 층). 엔진은 이 구조만 읽는다.
 // 능력 ID(스킨 이름): bond=합공, morale=사기, horn=전고(유닛), medic=의원, spy=세작, muster=동문 소집, scorch=일격필살(유닛), agile=양면, pair=합벽(pairs 배열로 지정)
@@ -3536,7 +3536,7 @@ else self.GwentBot3 = { makeBot3 };
     return '<div class="scr"><div class="body"><div style="text-align:right">' + sndBtn() + bgmBtn() + voBtn() + ' ' + fsBtn() + '</div>' + (GwentArt.url('title-logo') ? '<div class="center" style="margin:18px 0 6px"><img alt="검과 패" src="' + GwentArt.url('title-logo') + '" style="width:88%;max-width:420px;filter:drop-shadow(0 6px 14px #000c)"></div>' : '<div class="title" style="margin-top:12px">검과 패</div>') + '<div class="center dim" style="margin-bottom:30px">무림 궨트 · 떠돌이의 길</div><div class="tmenu">' +
       (has ? '<button class="pri" style="width:100%;margin-bottom:10px;padding:14px" data-a="continue">이어하기</button>' : '') + '<button style="width:100%;margin-bottom:10px;padding:12px" data-a="slots:title">저장 · 불러오기</button><button style="width:100%;margin-bottom:10px;padding:12px" data-a="replays:title">다시보기</button>' +
       (app.pickDiff ? '<div class="box"><b>난이도</b>' + Object.keys(GwentStages.DIFFS).map((k) => '<button style="width:100%;margin-top:8px;padding:12px;text-align:left" data-a="newgame:' + k + '"><b>' + GwentStages.DIFFS[k].name + '</b><br><span class="dim sm-t">' + GwentStages.DIFFS[k].desc + '</span></button>').join('') + '<button class="sm" style="margin-top:8px" data-a="diffcancel">취소</button></div>' : '<button style="width:100%;margin-bottom:10px;padding:14px" data-a="newgame">' + (has ? '새로 시작 (저장 삭제)' : '시작하기') + '</button>') + '</div>' +
-      '<div class="center sm-t dim" style="margin-top:10px">판 ' + esc(window.GWENT_BUILD || '-') + (function () { try { return window.GwentNative && window.GwentNative.source ? ' · ' + (window.GwentNative.source() === 'live' ? '받은 최신판' : '앱 기본판') : ''; } catch (e) { return ''; } })() + '</div>' +
+      '<div class="center sm-t dim" style="margin-top:10px">판 ' + esc(window.GWENT_BUILD || '-') + (function () { try { return window.GwentNative && window.GwentNative.source ? ' · ' + (window.GwentNative.source() === 'live' ? '받은 최신판' : '앱 기본판') : ''; } catch (e) { return ''; } })() + (function () { try { return window.GwentNative && window.GwentNative.status ? '<br>업데이트 확인: ' + esc(window.GwentNative.status()) : ''; } catch (e) { return ''; } })() + '</div>' +
       '<div class="box sm-t dim" style="margin-top:24px">규칙은 위쳐 3 궨트를 따릅니다. 3라운드 중 2라운드를 먼저 이기면 승리. 스테이지를 처음 깨면 카드 5장 중 3장을 얻고, 같은 카드를 모아 경지를 올립니다. 정예(1티어)는 4장, 역할(2티어)은 7장, 군세(3티어)는 16장이면 초절정입니다.</div></div></div>';
   }
   // ── 화면: 다시보기 목록
@@ -4196,6 +4196,7 @@ else self.GwentBot3 = { makeBot3 };
   window.__gwent = { app, H, render, playFx, heroEntrance, doAct, C, E, STAGES, proceed, bot, DEFS, startMatch, stepFor, enemyFor, describe };
   app.st = null; render();
   // 새 판을 받으면 판 번호와 함께 띠를 띄우고, 누르면 바로 적용(다시 켤 필요 없음). 지금 판과 같으면 아무것도 안 띄움
+  setTimeout(function () { if (app.view === 'title' || !app.view) render(); }, 6000);
   window.__gwentUpdated = function (b) {
     if (b && b === window.GWENT_BUILD) return;
     let d = document.getElementById('updbar'); if (!d) { d = document.createElement('div'); d.id = 'updbar'; document.body.appendChild(d); }
